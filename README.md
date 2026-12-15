@@ -19,6 +19,10 @@ Import, edit, time, style, validate and export captions (`.srt`, `.vtt`, `.ass`)
 
 <br/>
 
+[**Download the latest APK →**](https://github.com/amkyaw-dev/zero-motion-app/releases/latest)
+
+<br/>
+
 ## Table of contents
 
 - [Overview](#overview)
@@ -244,10 +248,6 @@ Shared components: `MotionButton`, `MotionIcon`, `MotionSlider`, `TimecodePicker
 ```bash
 git clone https://github.com/amkyaw-dev/zero-motion-app.git
 cd zero-motion-app
-
-# The Gradle wrapper is not committed yet — generate it once:
-gradle wrapper --gradle-version 8.9
-
 ./gradlew :app:assembleDebug
 ```
 
@@ -257,10 +257,9 @@ Install the debug build on a connected device or emulator:
 ./gradlew :app:installDebug
 ```
 
-> **Note:** The repository was scaffolded in an environment without a JDK or
-> Android SDK, so it has not been compiled yet. Static validation (Kotlin
-> bracket/import checks, XML well-formedness, asset dimensions) has passed.
-> The first Gradle build may surface dependency or API mismatches to fix.
+Both `assembleDebug` and `assembleRelease` build cleanly with JDK 17 and
+Android SDK 35. Release builds are unsigned; sign them with your own keystore
+before distribution.
 
 <br/>
 
@@ -273,13 +272,14 @@ Install the debug build on a connected device or emulator:
 | Compose design system + app shell (DI, navigation) | Done |
 | Projects, editor, subtitle editor, export screens | Done |
 | Launcher icon (adaptive + legacy, 5 densities) | Done |
-| Gradle compilation / instrumentation tests | Pending (no JDK/SDK in scaffold env) |
+| Gradle compilation (`:app:assembleDebug` / `assembleRelease`) | Passing (AGP 8.5.2, JDK 17, SDK 35) |
+| Instrumentation / UI tests | Not written yet |
 
 <br/>
 
 ## Roadmap
 
-- [ ] First clean `:app:assembleDebug` build
+- [x] First clean `:app:assembleDebug` build
 - [ ] Wire composition preview to `CompositionRenderer` (GL surface)
 - [ ] Real-time subtitle preview overlay from `SubtitleRenderer`
 - [ ] Timeline panel with layer/keyframe editing

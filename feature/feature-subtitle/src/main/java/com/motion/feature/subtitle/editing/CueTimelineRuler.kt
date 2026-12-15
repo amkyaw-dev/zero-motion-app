@@ -1,3 +1,5 @@
+package com.motion.feature.subtitle.editing
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
@@ -23,8 +25,6 @@ import com.motion.ui.theme.Ink700
 import com.motion.ui.theme.TextMid
 import com.motion.ui.theme.Violet400
 import com.motion.ui.theme.Violet500
-package com.motion.feature.subtitle.editing
-
 
 private const val RULER_HEIGHT = 44.0
 

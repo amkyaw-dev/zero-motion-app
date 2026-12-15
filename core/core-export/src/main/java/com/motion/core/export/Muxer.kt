@@ -26,9 +26,9 @@ class Muxer(private val context: Context) {
 
         return try {
             val videoExtractor = MediaExtractor()
-            videoExtractor.setDataSource(context, android.net.Uri.fromFile(videoFile)!!)
+            videoExtractor.setDataSource(context, android.net.Uri.fromFile(videoFile), null)
             val audioExtractor = MediaExtractor()
-            audioExtractor.setDataSource(context, android.net.Uri.fromFile(audioFile)!!)
+            audioExtractor.setDataSource(context, android.net.Uri.fromFile(audioFile), null)
 
             val muxer = MediaMuxer(outputFile.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
             var videoTrack = -1

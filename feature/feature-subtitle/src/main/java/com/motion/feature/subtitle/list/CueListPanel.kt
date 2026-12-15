@@ -1,3 +1,5 @@
+package com.motion.feature.subtitle.list
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,8 +29,6 @@ import com.motion.ui.theme.Black900
 import com.motion.ui.theme.Cyan400
 import com.motion.ui.theme.TextHigh
 import com.motion.ui.theme.TextMid
-package com.motion.feature.subtitle.list
-
 
 /**
  * Scrollable list of cues with a playhead "now" bar and an empty state.

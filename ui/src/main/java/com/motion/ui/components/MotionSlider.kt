@@ -1,3 +1,5 @@
+package com.motion.ui.components
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
@@ -15,8 +17,6 @@ import com.motion.ui.theme.TextMid
 import com.motion.ui.theme.Violet400
 import com.motion.ui.theme.Violet500
 import kotlin.math.roundToInt
-package com.motion.ui.components
-
 
 /**
  * Labelled value slider with a fixed-width readout on the right, matching the

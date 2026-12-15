@@ -1,3 +1,5 @@
+package com.motion.ui.components
+
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -31,8 +33,6 @@ import androidx.compose.ui.unit.dp
 import com.motion.ui.theme.Cyan400
 import com.motion.ui.theme.TextHigh
 import com.motion.ui.theme.Violet500
-package com.motion.ui.components
-
 
 /**
  * Zero Motion action button.

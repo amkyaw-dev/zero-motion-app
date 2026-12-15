@@ -24,11 +24,6 @@ class TextRenderer(
             typeface = fontManager.typeface(layer.fontFamily, layer.fontWeight)
             letterSpacing = layer.letterSpacing
             color = layer.fillColor.toInt()
-            if (layer.strokeWidth > 0f) {
-                style = Paint.Style.FILL_AND_STROKE
-                strokeWidth = layer.strokeWidth * densityScale
-                strokeColor = layer.strokeColor.toInt()
-            }
         }
 
         val maxWidth = 1200f * densityScale
@@ -44,6 +39,15 @@ class TextRenderer(
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         canvas.translate(1f, 1f)
+
+        if (layer.strokeWidth > 0f) {
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = layer.strokeWidth * densityScale
+            paint.color = layer.strokeColor.toInt()
+            layout.draw(canvas)
+            paint.style = Paint.Style.FILL
+            paint.color = layer.fillColor.toInt()
+        }
         layout.draw(canvas)
         return bitmap
     }

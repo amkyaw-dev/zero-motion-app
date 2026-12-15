@@ -1,3 +1,5 @@
+package com.motion.feature.subtitle.editing
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,12 +16,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.motion.ui.components.MotionButton
-import com.motion.ui.components.Variant
 import com.motion.ui.components.TimecodePicker
+import com.motion.ui.components.Variant
 import com.motion.ui.theme.Ink700
 import com.motion.ui.theme.TextMid
-package com.motion.feature.subtitle.editing
-
 
 /**
  * Two timecode wheels (start → end) with quick actions that snap the start or

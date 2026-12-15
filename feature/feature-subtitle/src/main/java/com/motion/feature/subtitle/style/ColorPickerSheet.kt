@@ -1,3 +1,5 @@
+package com.motion.feature.subtitle.style
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -36,8 +38,6 @@ import com.motion.ui.theme.Ink700
 import com.motion.ui.theme.TextHigh
 import com.motion.ui.theme.TextMid
 import com.motion.ui.theme.Violet500
-package com.motion.feature.subtitle.style
-
 
 private val PresetColors = listOf(
     0xFFF5F5F5, 0xFFFFEB3B, 0xFFFF9800, 0xFFFF5722,
@@ -111,11 +111,7 @@ fun ColorPickerSheet(
             }
             Spacer(Modifier.height(8.dp))
 
-            var hue by remember { mutableStateOf(android.graphics.Color.rgbToHsl(
-                android.graphics.Color.red(customColor.toArgbInt()).toFloat(),
-                android.graphics.Color.green(customColor.toArgbInt()).toFloat(),
-                android.graphics.Color.blue(customColor.toArgbInt()).toFloat(),
-            ).let { hsl -> hsl[0] }) }
+            var hue by remember { mutableStateOf(hueOf(customColor.toArgbInt())) }
 
             Slider(
                 value = hue,
@@ -144,6 +140,12 @@ private fun Color.toArgbInt(): Int = android.graphics.Color.argb(
     (this.green * 255).toInt(),
     (this.blue * 255).toInt(),
 )
+
+private fun hueOf(argb: Int): Float {
+    val hsv = FloatArray(3)
+    android.graphics.Color.colorToHSV(argb, hsv)
+    return hsv[0]
+}
 
 private fun hsvColor(hue: Float): Long {
     val hsv = floatArrayOf(

@@ -1,3 +1,5 @@
+package com.motion.feature.subtitle.export
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,8 +28,6 @@ import com.motion.ui.theme.Ink800
 import com.motion.ui.theme.TextHigh
 import com.motion.ui.theme.TextMid
 import com.motion.ui.theme.Violet400
-package com.motion.feature.subtitle.export
-
 
 /**
  * Export sheet: choose a sidecar format and review the serialized preview. A

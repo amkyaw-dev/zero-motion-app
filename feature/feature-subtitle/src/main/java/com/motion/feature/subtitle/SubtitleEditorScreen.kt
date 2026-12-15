@@ -1,3 +1,5 @@
+package com.motion.feature.subtitle
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -5,8 +7,11 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,7 +24,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.ContentCopy
@@ -27,8 +31,8 @@ import androidx.compose.material.icons.rounded.FactCheck
 import androidx.compose.material.icons.rounded.FormatAlignLeft
 import androidx.compose.material.icons.rounded.ImportExport
 import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Timeline
@@ -40,8 +44,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -57,42 +62,38 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.motion.core.model.SubtitleAnchor
 import com.motion.core.model.SubtitleCue
+import com.motion.feature.subtitle.editing.CueTextEditor
+import com.motion.feature.subtitle.editing.CueTimelineRuler
+import com.motion.feature.subtitle.editing.CueTimingEditor
+import com.motion.feature.subtitle.editing.KeyboardShortcuts
+import com.motion.feature.subtitle.editing.NudgeButtons
+import com.motion.feature.subtitle.export.SubtitleExportSheet
+import com.motion.feature.subtitle.list.CueListPanel
+import com.motion.feature.subtitle.style.ColorPickerSheet
+import com.motion.feature.subtitle.style.FontPickerSheet
+import com.motion.feature.subtitle.style.PositionGridSheet
+import com.motion.feature.subtitle.style.SubtitleStylePanel
+import com.motion.feature.subtitle.tools.AutoMergeDialog
+import com.motion.feature.subtitle.tools.AutoSplitDialog
+import com.motion.feature.subtitle.tools.SearchReplaceDialog
+import com.motion.feature.subtitle.tools.TimeShiftDialog
+import com.motion.feature.subtitle.tools.ValidationSheet
+import com.motion.feature.subtitle.upload.EncodingConfirmDialog
+import com.motion.feature.subtitle.upload.SubtitleUploadSheet
 import com.motion.ui.components.MotionButton
 import com.motion.ui.components.MotionIcon
 import com.motion.ui.components.Variant
 import com.motion.ui.theme.Black900
 import com.motion.ui.theme.Cyan400
+import com.motion.ui.theme.Ink700
 import com.motion.ui.theme.Ink800
 import com.motion.ui.theme.Ink850
 import com.motion.ui.theme.TextHigh
 import com.motion.ui.theme.TextMid
+import com.motion.ui.theme.Violet200
 import com.motion.ui.theme.Violet400
 import com.motion.ui.theme.Violet500
-import com.motion.feature.subtitle.list.CueListPanel
-import com.motion.feature.subtitle.editing.CueTextEditor
-import com.motion.feature.subtitle.editing.CueTimingEditor
-import com.motion.feature.subtitle.editing.CueTimelineRuler
-import com.motion.feature.subtitle.editing.NudgeButtons
-import com.motion.feature.subtitle.upload.SubtitleUploadSheet
-import com.motion.feature.subtitle.style.SubtitleStylePanel
-import com.motion.feature.subtitle.style.FontPickerSheet
-import com.motion.feature.subtitle.style.ColorPickerSheet
-import com.motion.feature.subtitle.style.PositionGridSheet
-import com.motion.feature.subtitle.tools.TimeShiftDialog
-import com.motion.feature.subtitle.tools.AutoSplitDialog
-import com.motion.feature.subtitle.tools.AutoMergeDialog
-import com.motion.feature.subtitle.tools.SearchReplaceDialog
-import com.motion.feature.subtitle.tools.ValidationSheet
-import com.motion.feature.subtitle.export.SubtitleExportSheet
-import com.motion.feature.subtitle.editing.KeyboardShortcuts
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.delay
-import com.motion.feature.subtitle.upload.EncodingConfirmDialog
-import com.motion.ui.theme.Ink700
-package com.motion.feature.subtitle
-
 
 private val PreviewGradient = Brush.verticalGradient(
     listOf(Ink850, Color(0xFF1B1E2E), Black900),

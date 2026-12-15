@@ -1,4 +1,7 @@
+package com.motion.feature.subtitle.editing
+
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -16,8 +19,6 @@ import com.motion.ui.components.MotionButton
 import com.motion.ui.components.Variant
 import com.motion.ui.theme.Ink700
 import com.motion.ui.theme.TextHigh
-package com.motion.feature.subtitle.editing
-
 
 /**
  * Fine-grained timing tweaks: ±10ms / ±100ms nudges (mirrors media keyboards),
@@ -35,10 +36,10 @@ fun NudgeButtons(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        NudgeChip("−100", onNudge(-100L))
-        NudgeChip("−10", onNudge(-10L))
-        NudgeChip("+10", onNudge(10L))
-        NudgeChip("+100", onNudge(100L))
+        NudgeChip("−100") { onNudge(-100L) }
+        NudgeChip("−10") { onNudge(-10L) }
+        NudgeChip("+10") { onNudge(10L) }
+        NudgeChip("+100") { onNudge(100L) }
 
         Box(Modifier.weight(1f))
 

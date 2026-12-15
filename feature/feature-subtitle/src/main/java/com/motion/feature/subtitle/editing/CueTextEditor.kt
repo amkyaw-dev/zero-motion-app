@@ -1,7 +1,10 @@
+package com.motion.feature.subtitle.editing
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,8 +21,6 @@ import com.motion.ui.theme.Ink700
 import com.motion.ui.theme.TextLow
 import com.motion.ui.theme.TextMid
 import com.motion.ui.theme.Violet400
-package com.motion.feature.subtitle.editing
-
 
 /**
  * Multi-line text input for the selected cue. Newlines become separate subtitle

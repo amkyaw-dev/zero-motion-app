@@ -1,7 +1,6 @@
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
-    alias(libs.plugins.kotlin.compose)
 
 }
 
@@ -24,10 +23,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-
-    buildFeatures {
-        compose = true
-    }
 }
 
 dependencies {
@@ -37,6 +32,9 @@ dependencies {
     implementation(project(":core:core-subtitle"))
     implementation(project(":core:core-engine"))
     implementation(project(":core:core-media"))
+    implementation(libs.media3.common)
+    implementation(libs.media3.transformer)
+    implementation(libs.media3.effect)
     implementation(libs.kotlinx.coroutines.android)
 
 }

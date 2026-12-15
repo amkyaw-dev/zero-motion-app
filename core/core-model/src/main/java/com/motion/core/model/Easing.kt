@@ -1,10 +1,12 @@
 package com.motion.core.model
 
+import kotlinx.serialization.Serializable
 import kotlin.math.pow
 
 /**
  * Cubic-bezier easing function, identified by its control points like CSS.
  */
+@Serializable
 data class Easing(
     val x1: Float = 0.25f,
     val y1: Float = 0.1f,

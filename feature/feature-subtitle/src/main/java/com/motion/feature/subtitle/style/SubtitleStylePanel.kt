@@ -1,17 +1,19 @@
+package com.motion.feature.subtitle.style
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.FormatColorFill
 import androidx.compose.material.icons.rounded.FontDownload
+import androidx.compose.material.icons.rounded.FormatColorFill
 import androidx.compose.material.icons.rounded.GridOn
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -35,8 +37,6 @@ import com.motion.ui.components.MotionSlider
 import com.motion.ui.theme.Ink700
 import com.motion.ui.theme.TextHigh
 import com.motion.ui.theme.Violet400
-package com.motion.feature.subtitle.style
-
 
 /**
  * The style drawer. Sliders and toggles live here; sub-sheets (font, color,

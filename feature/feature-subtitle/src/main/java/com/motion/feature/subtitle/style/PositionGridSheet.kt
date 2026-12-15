@@ -1,3 +1,5 @@
+package com.motion.feature.subtitle.style
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,8 +30,6 @@ import com.motion.ui.theme.Ink800
 import com.motion.ui.theme.TextHigh
 import com.motion.ui.theme.TextMid
 import com.motion.ui.theme.Violet500
-package com.motion.feature.subtitle.style
-
 
 /**
  * Nine-point anchor grid. Tapping a cell sets where the cue box is pinned on

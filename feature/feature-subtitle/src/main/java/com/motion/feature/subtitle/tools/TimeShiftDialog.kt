@@ -1,3 +1,5 @@
+package com.motion.feature.subtitle.tools
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,11 +18,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
+import kotlin.math.roundToLong
 import com.motion.ui.components.MotionButton
 import com.motion.ui.components.MotionSlider
 import com.motion.ui.components.Variant
-package com.motion.feature.subtitle.tools
-
 
 /**
  * Global time-shift: an offset (ms) applied to every cue — positive delays,
@@ -77,6 +79,3 @@ fun TimeShiftDialog(
         },
     )
 }
-
-private fun Float.roundToInt(): Int = kotlin.math.roundToInt(this)
-private fun Float.roundToLong(): Long = java.lang.Math.round(this)

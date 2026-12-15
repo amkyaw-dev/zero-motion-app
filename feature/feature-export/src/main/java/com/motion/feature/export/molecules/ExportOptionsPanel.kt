@@ -1,3 +1,5 @@
+package com.motion.feature.export.molecules
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,8 +23,6 @@ import com.motion.ui.theme.Ink700
 import com.motion.ui.theme.TextHigh
 import com.motion.ui.theme.TextMid
 import com.motion.ui.theme.Violet400
-package com.motion.feature.export.molecules
-
 
 private val Resolutions = listOf(1280 to 720, 1920 to 1080, 3840 to 2160)
 private val FrameRates = listOf(24f, 30f, 60f)

@@ -41,7 +41,7 @@ class ImageDecoder(private val context: Context) {
     /**
      * Convenience for assets already imported into app storage as a path.
      */
-    fun decode(path: String, maxWidth: Int = 1920, maxHeight: Int = 1080): Bitmap? = withContext(Dispatchers.IO) {
+    suspend fun decode(path: String, maxWidth: Int = 1920, maxHeight: Int = 1080): Bitmap? = withContext(Dispatchers.IO) {
         runCatching {
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(path, bounds)

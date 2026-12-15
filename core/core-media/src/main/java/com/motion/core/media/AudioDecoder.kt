@@ -26,7 +26,7 @@ class AudioDecoder(private val context: Context) {
     fun extractAudio(uri: Uri, outputFile: File): AudioTrackData? {
         val extractor = MediaExtractor()
         try {
-            extractor.setDataSource(context, uri)
+            extractor.setDataSource(context, uri, null)
             return copyFirstAudio(extractor, outputFile)
         } catch (e: Exception) {
             return null

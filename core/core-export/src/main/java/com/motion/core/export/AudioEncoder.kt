@@ -51,9 +51,11 @@ class AudioEncoder {
                             codec.queueInputBuffer(inIndex, 0, 0, 0L, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
                         } else {
                             inputBuffer.clear()
-                            val chunk = minOf(remaining, inputBuffer.remaining())
-                            inputBuffer.put(pcm, inputOffset, chunk)
-                            codec.queueInputBuffer(inIndex, 0, chunk, sampleTime(inputOffset, sampleRate), 0)
+                            val chunk = minOf(remaining, inputBuffer.remaining() / 2)
+                            for (i in 0 until chunk) {
+                                inputBuffer.putShort(pcm[inputOffset + i])
+                            }
+                            codec.queueInputBuffer(inIndex, 0, chunk * 2, sampleTime(inputOffset, sampleRate), 0)
                             inputOffset += chunk
                         }
                     }

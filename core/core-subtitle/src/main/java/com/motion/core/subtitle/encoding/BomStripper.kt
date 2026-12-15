@@ -1,5 +1,7 @@
 package com.motion.core.subtitle.encoding
 
+import java.nio.charset.Charset
+
 /**
  * Removes byte-order marks and exposes which encoding they belonged to.
  */
@@ -7,7 +9,7 @@ object BomStripper {
 
     data class Result(val encoding: String?, val bytes: ByteArray) {
         /** Convenience: decode stripped bytes with [encoding] or UTF-8. */
-        fun decode(): String = bytes.toString(encoding ?: CharsetDetector.ENCODING_UTF_8)
+        fun decode(): String = bytes.toString(Charset.forName(encoding ?: CharsetDetector.ENCODING_UTF_8))
     }
 
     fun strip(bytes: ByteArray): Result {

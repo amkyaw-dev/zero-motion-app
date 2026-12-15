@@ -31,7 +31,7 @@ class ImportManager(
                 fileName = "unknown",
                 sizeBytes = 0,
                 message = "Could not read file metadata",
-                code = ImportResult.FailureCode.ReadError,
+                code = FailureCode.ReadError,
             )
         }
 
@@ -40,7 +40,7 @@ class ImportManager(
                 fileName = metadata.displayName,
                 sizeBytes = metadata.sizeBytes,
                 message = "File is too large (${metadata.sizeBytes / 1024 / 1024} MB)",
-                code = ImportResult.FailureCode.TooLarge,
+                code = FailureCode.TooLarge,
             )
         }
 
@@ -50,7 +50,7 @@ class ImportManager(
                     fileName = metadata.displayName,
                     sizeBytes = metadata.sizeBytes,
                     message = it.message ?: "Could not read subtitle file",
-                    code = ImportResult.FailureCode.ReadError,
+                    code = FailureCode.ReadError,
                 )
             }
             val preferred = SubtitleFormat.fromExtension(metadata.extension)

@@ -12,6 +12,7 @@ import com.motion.core.subtitle.parser.ParserRegistry
 import com.motion.core.subtitle.serializer.SubtitleSerializer
 import com.motion.core.subtitle.validation.ValidationIssue
 import com.motion.core.subtitle.validation.SubtitleValidator
+import java.nio.charset.Charset
 
 /**
  * Entry point for all subtitle work: decoding, parsing, validating and
@@ -33,7 +34,7 @@ class SubtitleRepository(
     ): Result<ParsedSubtitle> = runCatching {
         val stripped = BomStripper.strip(bytes)
         val detected = stripped.encoding ?: CharsetDetector.detect(stripped.bytes).encoding
-        val content = stripped.bytes.toString(detected)
+        val content = stripped.bytes.toString(Charset.forName(detected))
         val (format, track) = ParserRegistry.parse(content, fileName, preferredFormat)
         ParsedSubtitle(
             track = track,
@@ -44,11 +45,11 @@ class SubtitleRepository(
     }.fold(
         onSuccess = { success(it) },
         onFailure = { error ->
-            val parseCause = (it as? ParserException)
+            val parseCause = (error as? ParserException)
             failure(
                 Result.ErrorCode.PARSE,
                 parseCause?.message ?: "Could not read subtitle file",
-                it,
+                error,
             )
         },
     )

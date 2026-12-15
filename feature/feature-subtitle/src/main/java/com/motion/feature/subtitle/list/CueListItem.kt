@@ -1,3 +1,5 @@
+package com.motion.feature.subtitle.list
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -35,8 +37,6 @@ import com.motion.ui.theme.TextHigh
 import com.motion.ui.theme.TextMid
 import com.motion.ui.theme.Violet400
 import com.motion.ui.theme.Violet500
-package com.motion.feature.subtitle.list
-
 
 /**
  * A single row in the cue list: index pill, timing, text preview, quick

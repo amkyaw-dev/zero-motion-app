@@ -1,3 +1,5 @@
+package com.motion.feature.subtitle
+
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -23,8 +25,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-package com.motion.feature.subtitle
-
 
 /**
  * Reducer for the subtitle editor. All mutating operations run through

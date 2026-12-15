@@ -1,3 +1,5 @@
+package com.motion.feature.editor
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,8 +39,6 @@ import com.motion.ui.theme.Ink850
 import com.motion.ui.theme.TextHigh
 import com.motion.ui.theme.TextMid
 import com.motion.ui.theme.Violet400
-package com.motion.feature.editor
-
 
 @Composable
 fun EditorScreen(

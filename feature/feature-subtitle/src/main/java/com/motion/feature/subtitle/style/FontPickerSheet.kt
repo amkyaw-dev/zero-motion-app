@@ -1,3 +1,5 @@
+package com.motion.feature.subtitle.style
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,8 +26,6 @@ import com.motion.ui.theme.TextHigh
 import com.motion.ui.theme.TextMid
 import com.motion.ui.theme.Violet400
 import com.motion.ui.theme.Violet500
-package com.motion.feature.subtitle.style
-
 
 private val Fonts = listOf(
     "sans-serif" to FontFamily.SansSerif,

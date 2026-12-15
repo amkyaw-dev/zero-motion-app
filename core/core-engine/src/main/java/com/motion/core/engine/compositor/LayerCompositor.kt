@@ -7,8 +7,11 @@ import com.motion.core.engine.gl.GLFramebuffer
 import com.motion.core.engine.gl.GLProgram
 import com.motion.core.engine.gl.GLTexture
 import com.motion.core.engine.gl.shaders.Shaders
+import com.motion.core.model.ImageLayer
 import com.motion.core.model.Layer
 import com.motion.core.model.NullLayer
+import com.motion.core.model.ShapeLayer
+import com.motion.core.model.VideoLayer
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
@@ -76,11 +79,19 @@ class LayerCompositor(
         GLES30.glDrawArrays(GLES30.GL_TRIANGLE_STRIP, 0, 4)
     }
 
-    private fun layerWidth(layer: Layer, context: RenderContext): Int =
-        if (layer.width > 0) layer.width else context.viewportWidth
+    private fun layerWidth(layer: Layer, context: RenderContext): Int = when (layer) {
+        is ImageLayer -> layer.sourceWidth.takeIf { it > 0 } ?: context.viewportWidth
+        is VideoLayer -> layer.sourceWidth.takeIf { it > 0 } ?: context.viewportWidth
+        is ShapeLayer -> layer.width.toInt().takeIf { it > 0 } ?: context.viewportWidth
+        else -> context.viewportWidth
+    }
 
-    private fun layerHeight(layer: Layer, context: RenderContext): Int =
-        if (layer.height > 0) layer.height else context.viewportHeight
+    private fun layerHeight(layer: Layer, context: RenderContext): Int = when (layer) {
+        is ImageLayer -> layer.sourceHeight.takeIf { it > 0 } ?: context.viewportHeight
+        is VideoLayer -> layer.sourceHeight.takeIf { it > 0 } ?: context.viewportHeight
+        is ShapeLayer -> layer.height.toInt().takeIf { it > 0 } ?: context.viewportHeight
+        else -> context.viewportHeight
+    }
 
     fun release() {
         maskedProgram.delete()

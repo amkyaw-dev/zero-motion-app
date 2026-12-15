@@ -1,3 +1,5 @@
+package com.motion.feature.subtitle.upload
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -25,8 +27,6 @@ import com.motion.ui.theme.Ink800
 import com.motion.ui.theme.TextHigh
 import com.motion.ui.theme.TextMid
 import com.motion.ui.theme.Violet400
-package com.motion.feature.subtitle.upload
-
 
 /**
  * Import entry point: pick an .srt/.vtt/.ass file (SAF), or load the built-in

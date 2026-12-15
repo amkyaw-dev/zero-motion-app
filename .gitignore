@@ -36,3 +36,11 @@ google-services.json
 
 # OS
 .DS_Store
+
+# Release signing
+*.jks
+*.keystore
+keystore.properties
+
+# Local build outputs
+artifacts/

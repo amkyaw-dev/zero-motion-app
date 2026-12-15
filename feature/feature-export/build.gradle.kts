@@ -36,6 +36,7 @@ dependencies {
     implementation(project(":core:core-model"))
     implementation(project(":core:core-export"))
     implementation(project(":core:core-storage"))
+    implementation(project(":core:core-subtitle"))
     implementation(project(":core:core-media"))
     implementation(project(":ui"))
     implementation(libs.androidx.lifecycle.viewmodel.compose)

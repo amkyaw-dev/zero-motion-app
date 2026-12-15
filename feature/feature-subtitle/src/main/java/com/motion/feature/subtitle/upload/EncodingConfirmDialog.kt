@@ -1,3 +1,5 @@
+package com.motion.feature.subtitle.upload
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,8 +15,6 @@ import com.motion.feature.subtitle.PendingImport
 import com.motion.feature.subtitle.SubtitleEditorIntent
 import com.motion.ui.components.MotionButton
 import com.motion.ui.components.Variant
-package com.motion.feature.subtitle.upload
-
 
 /**
  * Shown when a subtitle file is not valid UTF-8. The parser already decoded it

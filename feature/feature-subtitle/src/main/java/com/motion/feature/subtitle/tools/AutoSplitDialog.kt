@@ -15,6 +15,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
+import kotlin.math.roundToLong
 import com.motion.ui.components.MotionButton
 import com.motion.ui.components.MotionSlider
 import com.motion.ui.components.Variant
@@ -63,5 +65,3 @@ fun AutoSplitDialog(
         },
     )
 }
-
-private fun Float.roundToInt(): Int = kotlin.math.roundToInt(this)

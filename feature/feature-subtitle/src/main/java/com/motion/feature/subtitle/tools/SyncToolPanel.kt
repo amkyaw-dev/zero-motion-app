@@ -1,3 +1,5 @@
+package com.motion.feature.subtitle.tools
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,8 +24,6 @@ import com.motion.ui.components.Variant
 import com.motion.ui.theme.Cyan400
 import com.motion.ui.theme.TextHigh
 import com.motion.ui.theme.TextMid
-package com.motion.feature.subtitle.tools
-
 
 /**
  * Audio-marker sync. Tap *capture* while the preview plays to record a marker,

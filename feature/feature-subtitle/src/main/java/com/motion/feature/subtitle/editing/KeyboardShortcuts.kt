@@ -1,17 +1,17 @@
+package com.motion.feature.subtitle.editing
+
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import com.motion.feature.subtitle.SubtitleEditorIntent
 import com.motion.feature.subtitle.SubtitleEditorState
-package com.motion.feature.subtitle.editing
-
 
 /**
  * Desktop-keyboard affordances layered over the touch UI. Ctrl/meta and Alt
