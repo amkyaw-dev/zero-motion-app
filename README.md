@@ -68,6 +68,9 @@ The subtitle workflow gets first-class treatment: SAF import with charset detect
 
 ## Architecture
 
+An engineering analysis of the current build (structure, metrics, risks, roadmap)
+lives in [`docs/analysis-report.md`](docs/analysis-report.md).
+
 The requested structure is stored verbatim in
 [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md); the per-file audit and dependency
 rules live in [`docs/architecture.md`](docs/architecture.md).
