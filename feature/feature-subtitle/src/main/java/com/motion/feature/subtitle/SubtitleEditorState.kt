@@ -1,5 +1,7 @@
 package com.motion.feature.subtitle
 
+import com.motion.feature.subtitle.upload.UploadProgressState
+
 import com.motion.core.model.SubtitleCue
 import com.motion.core.model.SubtitleFormat
 import com.motion.core.model.SubtitleStyle
@@ -69,10 +71,4 @@ data class PendingImport(
     val format: SubtitleFormat,
     val detectedEncoding: String,
     val sizeBytes: Long,
-)
-
-data class UploadProgressState(
-    val isUploading: Boolean = false,
-    val progress: Float = 0f,
-    val fileName: String? = null,
 )

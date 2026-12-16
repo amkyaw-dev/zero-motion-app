@@ -35,7 +35,7 @@ import com.motion.ui.theme.Violet400
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SubtitleExportSheet(
+fun SubtitleExportDialog(
     state: SubtitleEditorState,
     onDismiss: () -> Unit,
     onExport: (SubtitleFormat) -> Unit,

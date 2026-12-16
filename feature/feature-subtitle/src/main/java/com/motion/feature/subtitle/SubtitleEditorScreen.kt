@@ -67,17 +67,17 @@ import com.motion.feature.subtitle.editing.CueTimelineRuler
 import com.motion.feature.subtitle.editing.CueTimingEditor
 import com.motion.feature.subtitle.editing.KeyboardShortcuts
 import com.motion.feature.subtitle.editing.NudgeButtons
-import com.motion.feature.subtitle.export.SubtitleExportSheet
+import com.motion.feature.subtitle.export.SubtitleExportDialog
 import com.motion.feature.subtitle.list.CueListPanel
 import com.motion.feature.subtitle.style.ColorPickerSheet
 import com.motion.feature.subtitle.style.FontPickerSheet
-import com.motion.feature.subtitle.style.PositionGridSheet
+import com.motion.feature.subtitle.style.PositionGrid
 import com.motion.feature.subtitle.style.SubtitleStylePanel
 import com.motion.feature.subtitle.tools.AutoMergeDialog
 import com.motion.feature.subtitle.tools.AutoSplitDialog
 import com.motion.feature.subtitle.tools.SearchReplaceDialog
 import com.motion.feature.subtitle.tools.TimeShiftDialog
-import com.motion.feature.subtitle.tools.ValidationSheet
+import com.motion.feature.subtitle.tools.ValidationPanel
 import com.motion.feature.subtitle.upload.EncodingConfirmDialog
 import com.motion.feature.subtitle.upload.SubtitleUploadSheet
 import com.motion.ui.components.MotionButton
@@ -232,7 +232,7 @@ fun SubtitleEditorScreen(
             onSelect = { color -> viewModel.onIntent(SubtitleEditorIntent.UpdateStyle { it.copy(fillColor = color) }) },
             onDismiss = { viewModel.onIntent(SubtitleEditorIntent.SetSheet(null)) },
         )
-        SubtitleEditorState.Sheet.PositionGrid -> PositionGridSheet(
+        SubtitleEditorState.Sheet.PositionGrid -> PositionGrid(
             selected = state.style.anchor,
             onSelect = { anchor -> viewModel.onIntent(SubtitleEditorIntent.UpdateStyle { it.copy(anchor = anchor) }) },
             onDismiss = { viewModel.onIntent(SubtitleEditorIntent.SetSheet(null)) },
@@ -254,11 +254,11 @@ fun SubtitleEditorScreen(
             onApply = { find, replace, caseSensitive -> viewModel.onIntent(SubtitleEditorIntent.ApplySearchReplace(find, replace, caseSensitive)) },
             onDismiss = { viewModel.onIntent(SubtitleEditorIntent.SetSheet(null)) },
         )
-        SubtitleEditorState.Sheet.Validation -> ValidationSheet(
+        SubtitleEditorState.Sheet.Validation -> ValidationPanel(
             issues = state.validationIssues,
             onDismiss = { viewModel.onIntent(SubtitleEditorIntent.SetSheet(null)) },
         )
-        SubtitleEditorState.Sheet.Export, SubtitleEditorState.Sheet.BurnIn -> SubtitleExportSheet(
+        SubtitleEditorState.Sheet.Export, SubtitleEditorState.Sheet.BurnIn -> SubtitleExportDialog(
             state = state,
             onDismiss = { viewModel.onIntent(SubtitleEditorIntent.SetSheet(null)) },
             onExport = { format -> viewModel.onIntent(SubtitleEditorIntent.ExportSubtitles(format)) },

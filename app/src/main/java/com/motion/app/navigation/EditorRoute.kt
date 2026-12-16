@@ -20,6 +20,7 @@ fun EditorRoute(
     LaunchedEffect(projectId) { viewModel.load(projectId) }
     EditorScreen(
         state = state,
+        onIntent = viewModel::onIntent,
         onBack = onBack,
         onOpenSubtitles = onOpenSubtitles,
         onOpenExport = onOpenExport,

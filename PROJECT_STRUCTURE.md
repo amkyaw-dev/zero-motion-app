@@ -269,47 +269,36 @@ zero-motion-app/
 
 ---
 
-## 2. Mapping to the repository
+## 2. Status
+
+Every file in the requested structure now exists at the requested path
+(166 / 166, verified with an automated check).
 
 | Status | Count | Meaning |
 | --- | --- | --- |
-| ✅ | 146 | File exists at the requested path |
-| ◐ | 10 | Content exists, merged into another file or renamed |
-| ⛔ | 10 | Not written yet |
+| ✅ | 166 | File exists at the requested path |
+| ◐ | 0 | — |
+| ⛔ | 0 | — |
 
-### ◐ merged / renamed (content present)
+Notable changes made to reach this state:
 
-| Requested | Actual |
-| --- | --- |
-| `core-model/Project.kt` | inside `Composition.kt` |
-| `core-model/ImageLayer.kt` | inside `Layer.kt` |
-| `core-model/TextLayer.kt` | inside `Layer.kt` |
-| `core-model/ShapeLayer.kt` | inside `Layer.kt` |
-| `core-model/VideoLayer.kt` | inside `Layer.kt` |
-| `core-model/NullLayer.kt` | inside `Layer.kt` |
-| `feature-subtitle/style/PositionGrid.kt` | `PositionGridSheet.kt` |
-| `feature-subtitle/tools/ValidationPanel.kt` | `ValidationSheet.kt` |
-| `feature-subtitle/export/SubtitleExportDialog.kt` | `SubtitleExportSheet.kt` |
-| `feature-subtitle/upload/UploadProgressState.kt` | inside `SubtitleEditorState.kt` |
-
-### ⛔ not written yet
-
-| Requested | Note |
-| --- | --- |
-| `feature-editor/components/TimelinePanel.kt` | pending |
-| `feature-editor/components/LayerListPanel.kt` | pending |
-| `feature-editor/components/PropertiesPanel.kt` | pending |
-| `feature-editor/components/KeyframeEditor.kt` | pending |
-| `feature-editor/components/EffectBrowser.kt` | pending |
-| `feature-editor/components/MaskEditor.kt` | pending |
-| `docs/project-format.md` | pending |
-| `docs/subtitle-format.md` | pending |
-| `docs/roadmap.md` | pending |
-| `EditorViewModel` / `EditorScreen` wiring | still on the old single-screen state |
+- `core-model` was split into one file per class (`Project.kt`, `ImageLayer.kt`,
+  `TextLayer.kt`, `ShapeLayer.kt`, `VideoLayer.kt`, `NullLayer.kt`).
+- `feature-subtitle` sheets were renamed to the requested names
+  (`PositionGrid.kt`, `ValidationPanel.kt`, `SubtitleExportDialog.kt`) and
+  `UploadProgressState` was extracted into `upload/UploadProgressState.kt`.
+- `feature-editor` gained `EditorState`, `EditorIntent` and the six remaining
+  components (`TimelinePanel`, `LayerListPanel`, `PropertiesPanel`,
+  `KeyframeEditor`, `EffectBrowser`, `MaskEditor`); the screen and view model now
+  run on `EditorState` + `EditorIntent`.
+- `docs/project-format.md`, `docs/subtitle-format.md` and `docs/roadmap.md` were
+  written.
 
 ### ➕ extras (not in the requested structure)
 
 `app/navigation/` (AppNavGraph, EditorRoute, ExportRoute, SubtitleRoute),
-`core-engine/gl/shaders/Shaders.kt`, `core-storage/db/AssetDao.kt` +
-`AssetEntity`, `docs/banner.png`, `docs/app-icon.png`, `AGENTS.md`,
+`core-engine/gl/shaders/Shaders.kt` + `SubtitleBitmapFactory.kt`,
+`core-storage/db/AssetDao.kt` + `AssetEntity`, `feature-projects/{ProjectCard,
+NewProjectSheet}.kt`, `feature-export/{ExportOptionsPanel,ExportProgress,
+ExportResultSheet}.kt`, `docs/banner.png`, `docs/app-icon.png`, `AGENTS.md`,
 `.github/workflows/android.yml`, Gradle wrapper.

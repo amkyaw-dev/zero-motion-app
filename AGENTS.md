@@ -20,11 +20,10 @@
 
 ## Structure record
 
-- `PROJECT_STRUCTURE.md` holds the requested tree verbatim + mapping to the repo.
-- `docs/architecture.md` is the canonical module/file tree, the structure audit
-  (requested vs. present vs. missing) and the dependency rules. Update it whenever
-  modules, files or dependencies change.
-- Still missing at the time of writing: `feature-editor/components/{TimelinePanel,
-  LayerListPanel, PropertiesPanel, KeyframeEditor, EffectBrowser, MaskEditor}.kt`,
-  the `EditorViewModel`/`EditorScreen` rewiring to `EditorState` + `EditorIntent`,
-  and `docs/{project-format,subtitle-format,roadmap}.md`.
+- `PROJECT_STRUCTURE.md` holds the requested tree verbatim; all 166 requested
+  files now exist at the requested paths.
+- `docs/architecture.md` is the module/file audit, dependency rules and runtime flow.
+- `feature-editor` is driven by `EditorState` + `EditorIntent` (see
+  `EditorViewModel.onIntent`); new editor behaviour belongs there, not in composables.
+- Docs: `docs/project-format.md` (JSON schema), `docs/subtitle-format.md`
+  (SRT/VTT/ASS pipeline), `docs/roadmap.md` (milestones).

@@ -37,7 +37,7 @@ import com.motion.ui.theme.Violet500
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PositionGridSheet(
+fun PositionGrid(
     selected: SubtitleAnchor,
     onSelect: (SubtitleAnchor) -> Unit,
     onDismiss: () -> Unit,

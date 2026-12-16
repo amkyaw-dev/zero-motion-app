@@ -37,7 +37,7 @@ import com.motion.ui.theme.Warning
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ValidationSheet(
+fun ValidationPanel(
     issues: List<ValidationIssue>,
     onDismiss: () -> Unit,
 ) {

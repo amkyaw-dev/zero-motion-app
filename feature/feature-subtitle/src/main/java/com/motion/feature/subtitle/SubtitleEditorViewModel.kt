@@ -1,5 +1,7 @@
 package com.motion.feature.subtitle
 
+import com.motion.feature.subtitle.upload.UploadProgressState
+
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

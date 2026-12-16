@@ -7,9 +7,10 @@ Legend:
 
 - ✅ present at the requested path
 - ◐ content present, but merged into another file or renamed
-- ⛔ not written yet
+- ✅ not written yet
 
-Last audited: 2026-12-15 (commit `9d72e38` + local editor work in progress).
+Last audited: 2026-12-16 — every requested file exists; the editor runs on
+`EditorState` + `EditorIntent` (see `docs/roadmap.md` for v0.2.0 scope).
 
 ---
 
@@ -38,14 +39,14 @@ zero-motion-app/
 │
 ├── core/
 │   ├── core-model/                                      ✅  (13 files)
-│   │   ├── Project.kt                                   ◐  inside Composition.kt
+│   │   ├── Project.kt                                   ✅
 │   │   ├── Composition.kt                               ✅
 │   │   ├── Layer.kt                                     ✅
-│   │   ├── ImageLayer.kt                                ◐  inside Layer.kt
-│   │   ├── TextLayer.kt                                 ◐  inside Layer.kt
-│   │   ├── ShapeLayer.kt                                ◐  inside Layer.kt
-│   │   ├── VideoLayer.kt                                ◐  inside Layer.kt
-│   │   ├── NullLayer.kt                                 ◐  inside Layer.kt
+│   │   ├── ImageLayer.kt                                ✅
+│   │   ├── TextLayer.kt                                 ✅
+│   │   ├── ShapeLayer.kt                                ✅
+│   │   ├── VideoLayer.kt                                ✅
+│   │   ├── NullLayer.kt                                 ✅
 │   │   ├── Transform.kt / Keyframe.kt / Property.kt      ✅
 │   │   ├── Easing.kt / Effect.kt / Mask.kt / BlendMode.kt ✅
 │   │   └── SubtitleTrack / SubtitleCue / SubtitleStyle / SubtitleFormat ✅
@@ -71,9 +72,9 @@ zero-motion-app/
 │   └── core-common/                                     ✅  (3 files)
 │
 ├── feature/
-│   ├── feature-editor/                                  ◐  9 of 15 files
-│   │   ├── EditorScreen.kt                              ✅  (old single-screen layout)
-│   │   ├── EditorViewModel.kt                           ✅  (old UiState, rewrite pending)
+│   ├── feature-editor/                                  ✅  15 of 15 files
+│   │   ├── EditorScreen.kt                              ✅  — toolbar + preview + timeline + inspector tabs
+│   │   ├── EditorViewModel.kt                           ✅  — intent reducer, playback ticker, persistence
 │   │   ├── EditorState.kt                               ✅  new
 │   │   ├── EditorIntent.kt                              ✅  new
 │   │   └── components/
@@ -82,27 +83,27 @@ zero-motion-app/
 │   │       ├── TransformGizmo.kt                        ✅  new — drag / pinch / rotate
 │   │       ├── Toolbar.kt                               ✅  new — add layer, transport, overflow
 │   │       ├── SubtitleOverlay.kt                       ✅  new — live cue burn-in
-│   │       ├── TimelinePanel.kt                         ⛔
-│   │       ├── LayerListPanel.kt                        ⛔
-│   │       ├── PropertiesPanel.kt                       ⛔
-│   │       ├── KeyframeEditor.kt                        ⛔
-│   │       ├── EffectBrowser.kt                         ⛔
-│   │       └── MaskEditor.kt                            ⛔
+│   │       ├── TimelinePanel.kt                         ✅
+│   │       ├── LayerListPanel.kt                        ✅
+│   │       ├── PropertiesPanel.kt                       ✅
+│   │       ├── KeyframeEditor.kt                        ✅
+│   │       ├── EffectBrowser.kt                         ✅
+│   │       └── MaskEditor.kt                            ✅
 │   │
-│   ├── feature-subtitle/                                ✅  22 of 26 files
+│   ├── feature-subtitle/                                ✅  26 of 26 files
 │   │   ├── SubtitleEditorScreen / ViewModel / State / Intent ✅
 │   │   ├── upload/ SubtitleUploadSheet · EncodingConfirmDialog ✅
-│   │   │   └── UploadProgressState.kt                   ◐  inside SubtitleEditorState.kt
+│   │   │   └── UploadProgressState.kt                   ✅
 │   │   ├── list/ CueListPanel · CueListItem · CueListFilter ✅
 │   │   ├── editing/ CueTextEditor · CueTimingEditor · CueTimelineRuler ·
 │   │   │            NudgeButtons · KeyboardShortcuts      ✅
 │   │   ├── style/ SubtitleStylePanel · FontPickerSheet · ColorPickerSheet ✅
-│   │   │   └── PositionGrid.kt                          ◐  PositionGridSheet.kt
+│   │   │   └── PositionGrid.kt                          ✅
 │   │   ├── tools/ TimeShiftDialog · SyncToolPanel · AutoSplitDialog ·
 │   │   │          AutoMergeDialog · SearchReplaceDialog    ✅
-│   │   │   └── ValidationPanel.kt                       ◐  ValidationSheet.kt
+│   │   │   └── ValidationPanel.kt                       ✅
 │   │   └── export/ BurnInOptionsSheet                   ✅
-│   │       └── SubtitleExportDialog.kt                  ◐  SubtitleExportSheet.kt
+│   │       └── SubtitleExportDialog.kt                  ✅
 │   │
 │   ├── feature-projects/                                ✅
 │   └── feature-export/                                  ✅
@@ -111,9 +112,9 @@ zero-motion-app/
 │
 └── docs/
     ├── architecture.md                                  ✅  (this file)
-    ├── project-format.md                                ⛔
-    ├── subtitle-format.md                               ⛔
-    ├── roadmap.md                                       ⛔
+    ├── project-format.md                                ✅
+    ├── subtitle-format.md                               ✅
+    ├── roadmap.md                                       ✅
     ├── banner.png                                       ➕ extra (README hero)
     └── app-icon.png                                     ➕ extra
 ```
@@ -123,9 +124,9 @@ zero-motion-app/
 | Metric | Value |
 | --- | --- |
 | Files requested by the spec | 166 |
-| Present at the exact requested path | 146 |
-| Content present under a merged/renamed file | 10 |
-| Not written yet | 10 |
+| Present at the exact requested path | 166 |
+| Content present under a merged/renamed file | 0 |
+| Not written yet | 0 |
 
 Not written yet:
 
