@@ -1,12 +1,15 @@
 package com.motion.feature.editor.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -35,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.motion.core.model.LayerType
 import com.motion.ui.components.MotionIcon
@@ -43,7 +47,10 @@ import com.motion.ui.theme.Ink700
 import com.motion.ui.theme.Ink850
 import com.motion.ui.theme.TextHigh
 import com.motion.ui.theme.TextMid
+import com.motion.ui.theme.Hairline
+import com.motion.ui.theme.SurfaceCard
 import com.motion.ui.theme.Violet400
+import com.motion.ui.theme.Violet500
 
 /** Editor app bar: navigation, layer creation, transport and export shortcuts. */
 @Composable
@@ -67,10 +74,10 @@ fun Toolbar(
     var addMenu by remember { mutableStateOf(false) }
     var overflow by remember { mutableStateOf(false) }
 
+    Column(modifier.fillMaxWidth().background(Ink850)) {
     Row(
-        modifier
+        Modifier
             .fillMaxWidth()
-            .background(Ink850)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -81,12 +88,7 @@ fun Toolbar(
             Text(subtitle, style = MaterialTheme.typography.labelSmall, color = TextMid, maxLines = 1)
         }
 
-        ToolbarIcon(
-            imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-            contentDescription = if (isPlaying) "Pause" else "Play",
-            onClick = onTogglePlayback,
-            tint = Cyan400,
-        )
+        PlayButton(isPlaying = isPlaying, onClick = onTogglePlayback)
 
         Box {
             ToolbarIcon(Icons.Rounded.Add, "Add layer", { addMenu = true }, tint = Violet400)
@@ -155,6 +157,32 @@ fun Toolbar(
             }
         }
     }
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(Hairline),
+        )
+    }
+}
+
+@Composable
+private fun PlayButton(isPlaying: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .size(36.dp)
+            .clip(CircleShape)
+            .background(Violet500)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        MotionIcon(
+            imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+            contentDescription = if (isPlaying) "Pause" else "Play",
+            tint = Color.White,
+            size = 20,
+        )
+    }
 }
 
 @Composable
@@ -177,12 +205,3 @@ private fun LayerType.menuLabel(): String = when (this) {
     LayerType.Null -> "Null (controller)"
 }
 
-@Suppress("unused")
-@Composable
-private fun ToolbarHint() {
-    Surface(shape = RoundedCornerShape(8.dp), color = Ink700) {
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(4.dp)) {
-            Text("", color = TextHigh)
-        }
-    }
-}

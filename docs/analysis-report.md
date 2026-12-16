@@ -1,6 +1,6 @@
 # Zero Motion — Analysis Report
 
-**Version analysed:** `v0.3.0` (media upload)
+**Version analysed:** `v0.3.1` (media upload + crash fix + UI refresh)
 **Date:** 2026-12-16
 **Scope:** 15-module Android application (`com.motion.app`), ~13,400 lines of Kotlin,
 signed APK published from GitHub Actions.
@@ -15,7 +15,7 @@ signed APK published from GitHub Actions.
 | Build & release | 🟢 | Debug + release build, signed APK, CI green on `main` and `v0.2.0` |
 | Subtitle subsystem | 🟢 | The most complete part: 3 formats, timecode, encoding, validation, 6 operations |
 | Editor UI / tools | 🟢 | Functional end to end incl. image/video import; export still unwired |
-| Test coverage | 🔴 | Zero unit or instrumentation tests |
+| Test coverage | 🟡 | Robolectric + Compose smoke tests: launch, editor, projects, subtitle, export |
 | Performance / size | 🟡 | 15.7 MB APK, R8 disabled, 51 MB of dex |
 
 **Bottom line:** the app is no longer an empty shell — a project can be created,
@@ -170,7 +170,7 @@ Observations:
 
 | # | Risk | Severity | Impact | Mitigation |
 | --- | --- | --- | --- | --- |
-| R1 | No automated tests, especially for SRT/VTT/ASS parsers | **High** | Regressions in the core value proposition ship silently | Add JVM tests for parsers/serialisers/timecode; golden-file fixtures |
+| R1 | No parser tests yet (screen/launch smoke tests added in v0.3.1) | **High** | Regressions in SRT/VTT/ASS handling ship silently | Add JVM tests for parsers/serialisers/timecode; golden-file fixtures |
 | R2 | Export path not wired to `ExportEngine` | **High** | Users cannot render video from the app | Wire `ExportScreen` → `ExportEngine` with progress + share |
 | R3 | ~~Media import not connected to layers~~ | ~~High~~ | **Resolved in v0.3.0** — picker → `AssetManager` → layer + frame preview | — |
 | R4 | Persistence on every slider tick | Medium | Jank, Room write amplification, battery | Debounce saves, dirty flag on `EditorState` |
@@ -184,6 +184,15 @@ Observations:
 ---
 
 ## 9. Recommendations
+
+**Fixed in v0.3.1**
+
+- Opening a project crashed: `EditorScreen` wrapped its content in
+  `verticalScroll` while every panel added its own `verticalScroll`, so Compose
+  measured them with infinite height. Panels are now plain columns; regression
+  coverage lives in `EditorSmokeTest`.
+- Koin start is idempotent (`MotionApp`), and the editor chrome was restyled
+  (flat surfaces, hairlines, single accent, filled transport button).
 
 **P0 — before any further feature work**
 1. Unit tests for `core-subtitle` (parse → serialise round trips, charset

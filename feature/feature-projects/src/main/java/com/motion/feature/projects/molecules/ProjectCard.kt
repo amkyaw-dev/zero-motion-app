@@ -45,7 +45,8 @@ fun ProjectCard(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        color = Ink800,
+        border = androidx.compose.foundation.BorderStroke(1.dp, com.motion.ui.theme.Hairline),
+        color = com.motion.ui.theme.SurfaceCard,
     ) {
         Column(Modifier.padding(12.dp)) {
             Box(

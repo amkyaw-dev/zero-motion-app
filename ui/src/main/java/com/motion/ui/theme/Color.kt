@@ -34,3 +34,10 @@ val Danger = Color(0xFFFF5C72)
 
 /** Legacy light-surface color for pickers that need a plain swatch. */
 val PureWhite = Color(0xFFFFFFFF)
+
+// Surfaces for the editor chrome: flat, neutral, separated by hairlines.
+val SurfaceCard = Color(0xFF14161D)
+val SurfaceSunken = Color(0xFF0E1015)
+val Hairline = Color(0xFF23262F)
+val HairlineSoft = Color(0xFF1B1E27)
+val AccentSoft = Color(0x2E7C5CFF)

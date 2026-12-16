@@ -1,6 +1,7 @@
 package com.motion.feature.editor
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -26,9 +28,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.motion.core.imports.picker.rememberFilePickerLauncher
 import com.motion.feature.editor.components.EffectBrowser
 import com.motion.feature.editor.components.KeyframeEditor
 import com.motion.feature.editor.components.LayerListPanel
@@ -37,22 +40,26 @@ import com.motion.feature.editor.components.PreviewCanvas
 import com.motion.feature.editor.components.PropertiesPanel
 import com.motion.feature.editor.components.TimelinePanel
 import com.motion.feature.editor.components.Toolbar
-import com.motion.core.imports.picker.rememberFilePickerLauncher
 import com.motion.ui.components.MotionButton
 import com.motion.ui.components.MotionIcon
 import com.motion.ui.components.Variant
+import com.motion.ui.theme.AccentSoft
 import com.motion.ui.theme.Black900
 import com.motion.ui.theme.Cyan400
-import com.motion.ui.theme.Ink700
-import com.motion.ui.theme.Ink800
+import com.motion.ui.theme.Hairline
 import com.motion.ui.theme.Ink850
+import com.motion.ui.theme.SurfaceCard
+import com.motion.ui.theme.SurfaceSunken
 import com.motion.ui.theme.TextHigh
 import com.motion.ui.theme.TextMid
 import com.motion.ui.theme.Violet400
 
 /**
- * Editor surface: toolbar, live preview, timeline, inspector tabs and the
- * subtitle / export hand-off. All interaction flows through [EditorIntent].
+ * Editor surface: toolbar, live preview, timeline, inspector and the subtitle /
+ * export hand-off. Everything flows through [EditorIntent].
+ *
+ * Only this column scrolls — the panels below must not add their own vertical
+ * scroll, otherwise Compose measures them with infinite height and throws.
  */
 @Composable
 fun EditorScreen(
@@ -73,16 +80,14 @@ fun EditorScreen(
     Column(
         Modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(listOf(Ink850, Black900, Black900)),
-            )
+            .background(Black900)
             .statusBarsPadding()
             .navigationBarsPadding(),
     ) {
         Toolbar(
             title = state.project?.name ?: if (state.loading) "Loading…" else "Untitled",
             subtitle = composition?.let {
-                "${it.width}×${it.height} · ${it.fps.toInt()} fps · ${state.layers.size} layer(s)"
+                "${it.width}×${it.height} · ${it.fps.toInt()} fps · ${state.layers.size} layers"
             } ?: "No composition",
             isPlaying = state.isPlaying,
             showSafeFrame = state.showSafeFrame,
@@ -100,54 +105,64 @@ fun EditorScreen(
 
         if (state.importing) {
             LinearProgressIndicator(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
-                color = Cyan400,
+                modifier = Modifier.fillMaxWidth().height(2.dp),
+                color = Violet400,
+                trackColor = SurfaceSunken,
             )
-        }
-
-        state.message?.let { message ->
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 6.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(Ink700)
-                    .clickable { onIntent(EditorIntent.DismissMessage) }
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = message,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = Cyan400,
-                    modifier = Modifier.weight(1f),
-                )
-                Text("dismiss", style = MaterialTheme.typography.labelSmall, color = TextMid)
-            }
         }
 
         Column(
             Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 12.dp),
+                .padding(horizontal = 14.dp),
         ) {
-            Spacer(Modifier.height(4.dp))
-            PreviewCanvas(state = state, onIntent = onIntent)
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
 
-            SurfaceCard {
-                TimelinePanel(state = state, onIntent = onIntent, modifier = Modifier.padding(10.dp))
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .border(1.dp, Hairline, RoundedCornerShape(18.dp))
+                    .background(SurfaceSunken),
+            ) {
+                PreviewCanvas(state = state, onIntent = onIntent, modifier = Modifier.padding(6.dp))
             }
 
-            Spacer(Modifier.height(10.dp))
-            PanelTabs(selected = state.panel, onSelect = { onIntent(EditorIntent.SelectPanel(it)) })
-            Spacer(Modifier.height(8.dp))
+            state.message?.let { message ->
+                Spacer(Modifier.height(10.dp))
+                MessageBar(message) { onIntent(EditorIntent.DismissMessage) }
+            }
 
-            SurfaceCard {
-                Box(Modifier.padding(12.dp)) {
+            Spacer(Modifier.height(12.dp))
+            Card {
+                Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = "TIMELINE",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = TextMid,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text(
+                            text = formatTimecode(state.playheadMs),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Cyan400,
+                        )
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    TimelinePanel(state = state, onIntent = onIntent)
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
+            PanelTabs(selected = state.panel, onSelect = { onIntent(EditorIntent.SelectPanel(it)) })
+            Spacer(Modifier.height(10.dp))
+
+            Card {
+                Column(Modifier.padding(14.dp)) {
+                    InspectorHeader(state)
+                    Spacer(Modifier.height(12.dp))
                     when (state.panel) {
                         EditorPanel.Layers -> LayerListPanel(
                             layers = state.layers,
@@ -178,7 +193,7 @@ fun EditorScreen(
                 }
             }
 
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 MotionButton(
                     text = "Subtitles",
@@ -195,20 +210,48 @@ fun EditorScreen(
                     modifier = Modifier.weight(1f),
                 )
             }
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(20.dp))
         }
     }
 }
 
 @Composable
-private fun SurfaceCard(content: @Composable () -> Unit) {
+private fun Card(content: @Composable () -> Unit) {
     Box(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(Ink800),
+            .border(1.dp, Hairline, RoundedCornerShape(16.dp))
+            .background(SurfaceCard),
     ) {
         content()
+    }
+}
+
+@Composable
+private fun InspectorHeader(state: EditorState) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            Modifier
+                .width(3.dp)
+                .height(14.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(Violet400),
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = state.panel.label.uppercase(),
+            style = MaterialTheme.typography.labelSmall,
+            color = TextHigh,
+        )
+        Spacer(Modifier.weight(1f))
+        Text(
+            text = state.selectedLayer?.name ?: "no selection",
+            style = MaterialTheme.typography.labelSmall,
+            color = TextMid,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -217,28 +260,49 @@ private fun PanelTabs(selected: EditorPanel, onSelect: (EditorPanel) -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(Ink800)
+            .clip(RoundedCornerShape(14.dp))
+            .background(Ink850)
             .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         EditorPanel.entries.forEach { panel ->
             val active = panel == selected
             Box(
                 Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(9.dp))
-                    .background(if (active) Ink700 else Color.Transparent)
+                    .clip(RoundedCornerShape(11.dp))
+                    .background(if (active) AccentSoft else Color.Transparent)
                     .clickable { onSelect(panel) }
-                    .padding(vertical = 8.dp),
+                    .padding(vertical = 9.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = panel.label,
                     style = MaterialTheme.typography.labelMedium,
-                    color = if (active) TextHigh else TextMid,
+                    color = if (active) Violet400 else TextMid,
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun MessageBar(message: String, onDismiss: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(AccentSoft)
+            .clickable(onClick = onDismiss)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = message,
+            style = MaterialTheme.typography.labelMedium,
+            color = TextHigh,
+            modifier = Modifier.weight(1f),
+        )
+        Text("OK", style = MaterialTheme.typography.labelSmall, color = Violet400)
     }
 }

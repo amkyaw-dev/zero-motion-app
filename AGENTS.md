@@ -37,3 +37,22 @@
   decodes images with `BitmapFactory` and video frames with `VideoDecoder`
   (100 ms buckets).
 - Audio import is intentionally unsupported and reports a message.
+
+## UI / layout rules (learned the hard way)
+
+- **Never nest vertical scrolling.** `EditorScreen` owns the only
+  `verticalScroll`; panels (`LayerListPanel`, `PropertiesPanel`, `KeyframeEditor`,
+  `EffectBrowser`, `MaskEditor`) must stay plain `Column`s. A nested
+  `verticalScroll`/`LazyColumn` is measured with infinite height and throws
+  `IllegalStateException` at composition time — that was the v0.3.0 crash on
+  opening a project.
+- Use `Box(Modifier.weight(1f))` around `LazyColumn`s (cue list, pickers).
+- Surface tokens: `SurfaceCard`, `SurfaceSunken`, `Hairline`, `AccentSoft`;
+  flat surfaces + 1 dp hairlines, one accent (`Violet400`).
+
+## Tests
+
+`./gradlew :app:testDebugUnitTest` runs Robolectric + Compose smoke tests:
+`LaunchTest` (activity launch), `EditorSmokeTest` (intent reducer + editor
+composition), `ScreenSmokeTest` (projects / subtitle editor / export screens).
+Add a screen here before shipping a new one — it catches layout crashes in CI.
