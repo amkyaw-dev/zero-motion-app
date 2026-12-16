@@ -68,8 +68,9 @@ The subtitle workflow gets first-class treatment: SAF import with charset detect
 
 ## Architecture
 
-Full module-by-module tree and the structure audit live in
-[`docs/architecture.md`](docs/architecture.md).
+The requested structure is stored verbatim in
+[`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md); the per-file audit and dependency
+rules live in [`docs/architecture.md`](docs/architecture.md).
 
 ```mermaid
 flowchart TB

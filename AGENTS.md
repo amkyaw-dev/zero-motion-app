@@ -20,6 +20,7 @@
 
 ## Structure record
 
+- `PROJECT_STRUCTURE.md` holds the requested tree verbatim + mapping to the repo.
 - `docs/architecture.md` is the canonical module/file tree, the structure audit
   (requested vs. present vs. missing) and the dependency rules. Update it whenever
   modules, files or dependencies change.
