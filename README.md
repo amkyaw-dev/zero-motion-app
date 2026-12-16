@@ -68,6 +68,9 @@ The subtitle workflow gets first-class treatment: SAF import with charset detect
 
 ## Architecture
 
+Full module-by-module tree and the structure audit live in
+[`docs/architecture.md`](docs/architecture.md).
+
 ```mermaid
 flowchart TB
     APP[":app<br/>MotionApp · Koin DI · MainActivity · NavHost"]
@@ -213,7 +216,7 @@ zero-motion-app/
 │   ├── feature-subtitle/        # list/, editing/, style/, tools/, upload/, export/
 │   └── feature-export/
 ├── ui/                          # color, type, theme, components
-└── docs/                        # icon + banner assets
+└── docs/                        # architecture, format specs, roadmap, banner/icon
 ```
 
 <br/>

@@ -17,3 +17,13 @@
 - Core modules expose the model through `implementation(project(":core:core-model"))`; add it whenever a module references layer/property types.
 - Model classes are `kotlinx.serialization`; any type reachable from a `@Serializable` class (for example `Easing`) must be `@Serializable` itself.
 - Failures use `com.motion.core.common.Result` with `Result.ErrorCode`; the `getOrNull` / `map` helpers are extensions that need an explicit import.
+
+## Structure record
+
+- `docs/architecture.md` is the canonical module/file tree, the structure audit
+  (requested vs. present vs. missing) and the dependency rules. Update it whenever
+  modules, files or dependencies change.
+- Still missing at the time of writing: `feature-editor/components/{TimelinePanel,
+  LayerListPanel, PropertiesPanel, KeyframeEditor, EffectBrowser, MaskEditor}.kt`,
+  the `EditorViewModel`/`EditorScreen` rewiring to `EditorState` + `EditorIntent`,
+  and `docs/{project-format,subtitle-format,roadmap}.md`.
