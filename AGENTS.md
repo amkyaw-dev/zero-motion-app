@@ -27,3 +27,13 @@
   `EditorViewModel.onIntent`); new editor behaviour belongs there, not in composables.
 - Docs: `docs/project-format.md` (JSON schema), `docs/subtitle-format.md`
   (SRT/VTT/ASS pipeline), `docs/roadmap.md` (milestones).
+
+## Media pipeline
+
+- Import: `EditorIntent.ImportMedia(uri)` → `ImportManager` → `AssetManager.import`
+  (copies into `files/assets`, indexes in Room) → `ImageLayer`/`VideoLayer` with
+  `assetId`; video metadata comes from `MediaMetadataRetriever`.
+- Preview: `EditorState.mediaPaths` (assetId → path) feeds `PreviewCanvas`, which
+  decodes images with `BitmapFactory` and video frames with `VideoDecoder`
+  (100 ms buckets).
+- Audio import is intentionally unsupported and reports a message.

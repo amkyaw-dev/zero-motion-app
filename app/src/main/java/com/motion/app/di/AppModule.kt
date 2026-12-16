@@ -1,6 +1,8 @@
 package com.motion.app.di
 
 import com.motion.core.imports.ImportManager
+import com.motion.core.media.ImageDecoder
+import com.motion.core.media.VideoDecoder
 import com.motion.core.storage.AssetManager
 import com.motion.core.storage.ProjectRepository
 import com.motion.core.storage.SubtitleAssetStore
@@ -26,9 +28,11 @@ val appModule = module {
     single { SubtitleAssetStore(androidContext(), get(), get()) }
     single { ProjectRepository(get()) }
     single { AssetManager(androidContext(), get()) }
+    single { ImageDecoder(androidContext()) }
+    single { VideoDecoder(androidContext()) }
 
     viewModel { ProjectsViewModel(get()) }
-    viewModel { EditorViewModel(get()) }
+    viewModel { EditorViewModel(get(), get(), get(), get(), get()) }
     viewModel { SubtitleEditorViewModel(get(), get(), get()) }
     viewModel { ExportViewModel(get(), get()) }
 }

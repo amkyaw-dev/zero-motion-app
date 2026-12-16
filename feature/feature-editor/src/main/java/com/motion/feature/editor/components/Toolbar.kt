@@ -13,12 +13,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AddPhotoAlternate
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Subtitles
+import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
@@ -54,6 +56,8 @@ fun Toolbar(
     onBack: () -> Unit,
     onTogglePlayback: () -> Unit,
     onAddLayer: (LayerType) -> Unit,
+    onImportImage: () -> Unit,
+    onImportVideo: () -> Unit,
     onToggleSafeFrame: () -> Unit,
     onToggleGpuPreview: () -> Unit,
     onSubtitles: () -> Unit,
@@ -87,6 +91,22 @@ fun Toolbar(
         Box {
             ToolbarIcon(Icons.Rounded.Add, "Add layer", { addMenu = true }, tint = Violet400)
             DropdownMenu(expanded = addMenu, onDismissRequest = { addMenu = false }) {
+                DropdownMenuItem(
+                    text = { Text("Import image…") },
+                    leadingIcon = { MotionIcon(Icons.Rounded.AddPhotoAlternate, null, tint = Cyan400, size = 18) },
+                    onClick = {
+                        addMenu = false
+                        onImportImage()
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text("Import video…") },
+                    leadingIcon = { MotionIcon(Icons.Rounded.VideoLibrary, null, tint = Violet400, size = 18) },
+                    onClick = {
+                        addMenu = false
+                        onImportVideo()
+                    },
+                )
                 LayerType.entries.forEach { type ->
                     DropdownMenuItem(
                         text = { Text(type.menuLabel()) },

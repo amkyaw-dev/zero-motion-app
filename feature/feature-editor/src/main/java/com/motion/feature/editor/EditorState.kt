@@ -44,6 +44,9 @@ data class EditorState(
     val showSafeFrame: Boolean = true,
     val useGpuPreview: Boolean = false,
     val message: String? = null,
+    val importing: Boolean = false,
+    /** assetId -> absolute file path, so the preview can decode frames. */
+    val mediaPaths: Map<String, String> = emptyMap(),
 ) {
     val composition: Composition? get() = project?.activeComposition
 

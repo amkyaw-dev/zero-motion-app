@@ -1,5 +1,7 @@
 package com.motion.feature.editor.components
 
+import android.graphics.BitmapFactory
+import android.net.Uri
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -13,6 +15,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,12 +24,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -40,6 +49,7 @@ import com.motion.core.model.NullLayer
 import com.motion.core.model.ShapeLayer
 import com.motion.core.model.ShapeType
 import com.motion.core.model.TextLayer
+import com.motion.core.media.VideoDecoder
 import com.motion.core.model.VideoLayer
 import com.motion.feature.editor.AnimatableProperty
 import com.motion.feature.editor.EditorIntent
@@ -51,7 +61,11 @@ import com.motion.ui.theme.TextHigh
 import com.motion.ui.theme.TextLow
 import com.motion.ui.theme.TextMid
 import com.motion.ui.theme.Violet400
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
 import kotlin.math.cos
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
@@ -67,6 +81,7 @@ fun PreviewCanvas(
 ) {
     val composition = state.composition
     val measurer = rememberTextMeasurer()
+    val bitmaps = rememberMediaBitmaps(state.layers, state.mediaPaths, state.playheadMs)
 
     Box(
         modifier
@@ -96,7 +111,7 @@ fun PreviewCanvas(
                     drawRect(composition.backgroundColor.toColor())
                     composition.layers.forEach { layer ->
                         if (layer.enabled && layer.isActiveAt(state.playheadMs)) {
-                            drawLayer(layer, composition, state.playheadMs, measurer)
+                            drawLayer(layer, composition, state.playheadMs, measurer, bitmaps[layer.id])
                         }
                     }
                     if (state.showSafeFrame) drawSafeFrame()
@@ -163,6 +178,7 @@ private fun DrawScope.drawLayer(
     composition: Composition,
     timeMs: Long,
     measurer: androidx.compose.ui.text.TextMeasurer,
+    bitmap: ImageBitmap?,
 ) {
     val scale = size.width / composition.width.toFloat()
     val box = layer.boundsAt(timeMs, composition)
@@ -177,8 +193,8 @@ private fun DrawScope.drawLayer(
         when (layer) {
             is ShapeLayer -> drawShape(layer, topLeft, bounds, alpha)
             is TextLayer -> drawTextLayer(layer, center, scale, alpha, measurer)
-            is ImageLayer -> drawMediaPlaceholder(topLeft, bounds, alpha, "IMAGE")
-            is VideoLayer -> drawMediaPlaceholder(topLeft, bounds, alpha, "VIDEO")
+            is ImageLayer -> drawMedia(bitmap, topLeft, bounds, alpha, "IMAGE")
+            is VideoLayer -> drawMedia(bitmap, topLeft, bounds, alpha, "VIDEO")
             is NullLayer -> drawNullMarker(center, alpha)
         }
     }
@@ -264,6 +280,79 @@ private fun DrawScope.drawTextLayer(
         textLayoutResult = layout,
         topLeft = Offset(center.x - layout.size.width / 2f, center.y - layout.size.height / 2f),
     )
+}
+
+private fun DrawScope.drawMedia(
+    bitmap: ImageBitmap?,
+    topLeft: Offset,
+    bounds: Size,
+    alpha: Float,
+    label: String,
+) {
+    if (bitmap == null) {
+        drawMediaPlaceholder(topLeft, bounds, alpha, label)
+        return
+    }
+    drawImage(
+        image = bitmap,
+        srcOffset = IntOffset.Zero,
+        srcSize = IntSize(bitmap.width, bitmap.height),
+        dstOffset = IntOffset(topLeft.x.roundToInt(), topLeft.y.roundToInt()),
+        dstSize = IntSize(
+            bounds.width.roundToInt().coerceAtLeast(1),
+            bounds.height.roundToInt().coerceAtLeast(1),
+        ),
+        alpha = alpha,
+    )
+}
+
+private val Layer.mediaAssetId: String?
+    get() = when (this) {
+        is ImageLayer -> assetId
+        is VideoLayer -> assetId
+        else -> null
+    }
+
+/**
+ * Decodes the bitmap each image layer needs, and the frame a video layer shows
+ * at the playhead (bucketed to 100 ms so scrubbing does not thrash the decoder).
+ */
+@Composable
+private fun rememberMediaBitmaps(
+    layers: List<Layer>,
+    mediaPaths: Map<String, String>,
+    playheadMs: Long,
+): Map<String, ImageBitmap> {
+    val context = LocalContext.current
+    val videoDecoder = remember { VideoDecoder(context) }
+    val bucket = playheadMs / 100L
+    val result = mutableMapOf<String, ImageBitmap>()
+
+    layers.forEach { layer ->
+        val path = layer.mediaAssetId?.let(mediaPaths::get) ?: return@forEach
+        when (layer) {
+            is ImageLayer -> {
+                val image by produceState<ImageBitmap?>(initialValue = null, path) {
+                    value = withContext(Dispatchers.IO) {
+                        BitmapFactory.decodeFile(path)?.asImageBitmap()
+                    }
+                }
+                image?.let { result[layer.id] = it }
+            }
+            is VideoLayer -> {
+                val frame by produceState<ImageBitmap?>(initialValue = null, path, bucket) {
+                    value = withContext(Dispatchers.IO) {
+                        videoDecoder.decodeFrame(layer, playheadMs) {
+                            Uri.fromFile(File(path))
+                        }?.asImageBitmap()
+                    }
+                }
+                frame?.let { result[layer.id] = it }
+            }
+            else -> Unit
+        }
+    }
+    return result
 }
 
 private fun DrawScope.drawMediaPlaceholder(topLeft: Offset, bounds: Size, alpha: Float, label: String) {

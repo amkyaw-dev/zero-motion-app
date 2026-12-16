@@ -1,6 +1,6 @@
 # Zero Motion — Analysis Report
 
-**Version analysed:** `v0.2.0` (commit `24485f9`)
+**Version analysed:** `v0.3.0` (media upload)
 **Date:** 2026-12-16
 **Scope:** 15-module Android application (`com.motion.app`), ~13,400 lines of Kotlin,
 signed APK published from GitHub Actions.
@@ -14,14 +14,14 @@ signed APK published from GitHub Actions.
 | Structure vs. spec | 🟢 166 / 166 | Every requested file exists at the requested path |
 | Build & release | 🟢 | Debug + release build, signed APK, CI green on `main` and `v0.2.0` |
 | Subtitle subsystem | 🟢 | The most complete part: 3 formats, timecode, encoding, validation, 6 operations |
-| Editor UI / tools | 🟡 | Functional end to end, but media layers and export are not wired to the engine yet |
+| Editor UI / tools | 🟢 | Functional end to end incl. image/video import; export still unwired |
 | Test coverage | 🔴 | Zero unit or instrumentation tests |
 | Performance / size | 🟡 | 15.7 MB APK, R8 disabled, 51 MB of dex |
 
 **Bottom line:** the app is no longer an empty shell — a project can be created,
-edited (layers, transforms, keyframes, effects, masks), previewed and handed to
-the subtitle editor. The remaining work is *integration*, not scaffolding:
-media import → layers, export rendering, and tests around the subtitle parsers.
+real images and videos imported, edited (layers, transforms, keyframes, effects,
+masks), previewed frame-accurately and handed to the subtitle editor. The one
+missing integration is rendering/export, plus tests around the subtitle parsers.
 
 ---
 
@@ -134,7 +134,7 @@ Other facts:
 | Subtitle edit / shift / split / merge / sync / replace | ✅ | `core-subtitle/operations` + `feature-subtitle/tools` |
 | Subtitle validation | ✅ | `SubtitleValidator` + `ValidationPanel` |
 | Subtitle export (`.srt` / `.vtt`) | ✅ | `SrtSerializer`, `VttSerializer`, `SubtitleExportDialog` |
-| Media import into image/video layers | ❌ | `ImportManager` never sets `ImageLayer.assetId` |
+| Media import into image/video layers | ✅ | `ImportMedia` → `AssetManager` → layer with `assetId`; preview decodes bitmaps/frames |
 | Video render / burn-in export | ❌ | `ExportViewModel` builds config only; `ExportEngine` not invoked |
 | Undo / redo | ❌ | not implemented |
 
@@ -146,8 +146,8 @@ Other facts:
 | --- | --- |
 | compileSdk / targetSdk / minSdk | 35 / 35 / 26 |
 | Kotlin / AGP / Gradle | 2.0.20 / 8.5.2 / 8.9 |
-| Release APK | 15.7 MB, signed `CN=Zero Motion` (RSA-4096) |
-| versionCode / versionName | 2 / 0.2.0 |
+| Release APK | 15.74 MB, signed `CN=Zero Motion` (RSA-4096) |
+| versionCode / versionName | 3 / 0.3.0 |
 | Dex (uncompressed) | 51.3 MB (97% of the archive) |
 | `isMinifyEnabled` | **false** |
 | CI | `.github/workflows/android.yml` — builds on push/PR, publishes on `v*` |
@@ -172,7 +172,7 @@ Observations:
 | --- | --- | --- | --- | --- |
 | R1 | No automated tests, especially for SRT/VTT/ASS parsers | **High** | Regressions in the core value proposition ship silently | Add JVM tests for parsers/serialisers/timecode; golden-file fixtures |
 | R2 | Export path not wired to `ExportEngine` | **High** | Users cannot render video from the app | Wire `ExportScreen` → `ExportEngine` with progress + share |
-| R3 | Media import not connected to layers | **High** | Image/video layers always show placeholders | `MediaImportHandler` → `AssetManager` → `layer.assetId` |
+| R3 | ~~Media import not connected to layers~~ | ~~High~~ | **Resolved in v0.3.0** — picker → `AssetManager` → layer + frame preview | — |
 | R4 | Persistence on every slider tick | Medium | Jank, Room write amplification, battery | Debounce saves, dirty flag on `EditorState` |
 | R5 | No undo/redo | Medium | Accidental deletes are unrecoverable | Command stack over `EditorIntent` |
 | R6 | R8 disabled | Medium | 15.7 MB APK, slower cold start | Enable minify + resource shrinking, add keep rules |
@@ -190,9 +190,9 @@ Observations:
    detection, timecode, validation rules) and for `Property.edited` /
    `EditorViewModel.onIntent` reduction.
 2. Wire export: `ExportScreen` → `ExportEngine` → share sheet, with progress and
-   cancellation, so the app can produce a video.
-3. Wire media import: picker → `AssetManager` → `ImageLayer.assetId` /
-   `VideoLayer.assetId`, and render the decoded bitmap in `PreviewCanvas`.
+   cancellation, so the app can produce a video. ✅ media upload (v0.3.0) is the
+   prerequisite and is now in place.
+3. ~~Wire media import~~ — done in v0.3.0.
 
 **P1 — quality**
 4. Debounce persistence; add a `dirty` flag and save on idle/onStop.

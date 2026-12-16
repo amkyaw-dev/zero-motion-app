@@ -1,5 +1,7 @@
 package com.motion.feature.editor
 
+import android.media.MediaMetadataRetriever
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.motion.core.model.BlendMode
@@ -21,7 +23,13 @@ import com.motion.core.model.ShapeType
 import com.motion.core.model.TextAlign
 import com.motion.core.model.TextLayer
 import com.motion.core.model.Transform
+import com.motion.core.imports.ImportManager
+import com.motion.core.imports.ImportResult
+import com.motion.core.imports.MediaSubtype
+import com.motion.core.media.ImageDecoder
+import com.motion.core.media.VideoDecoder
 import com.motion.core.model.VideoLayer
+import com.motion.core.storage.AssetManager
 import com.motion.core.storage.ProjectRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -37,6 +45,10 @@ import kotlinx.coroutines.launch
  */
 class EditorViewModel(
     private val projectRepository: ProjectRepository,
+    private val assetManager: AssetManager,
+    private val importManager: ImportManager,
+    private val imageDecoder: ImageDecoder,
+    private val videoDecoder: VideoDecoder,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(EditorState())
@@ -50,6 +62,7 @@ class EditorViewModel(
             val needsSeed = stored != null && stored.activeComposition?.layers.isNullOrEmpty()
             val project = if (needsSeed && stored != null) seed(stored) else stored
             if (project != null && needsSeed) projectRepository.upsert(project)
+            val mediaPaths = assetManager.forProject(projectId).associate { it.id to it.uriOrPath }
             _state.update {
                 it.copy(
                     projectId = projectId,
@@ -57,6 +70,7 @@ class EditorViewModel(
                     loading = false,
                     selectedLayerId = project?.activeComposition?.layers?.lastOrNull()?.id,
                     playheadMs = 0L,
+                    mediaPaths = mediaPaths,
                     message = if (project == null) "Project not found" else null,
                 )
             }
@@ -77,6 +91,7 @@ class EditorViewModel(
             is EditorIntent.ToggleSafeFrame -> _state.update { it.copy(showSafeFrame = !it.showSafeFrame) }
             is EditorIntent.ToggleGpuPreview -> _state.update { it.copy(useGpuPreview = !it.useGpuPreview) }
             is EditorIntent.AddLayer -> addLayer(intent.type)
+            is EditorIntent.ImportMedia -> importMedia(intent.uri)
             is EditorIntent.DeleteLayer -> deleteLayer(intent.layerId)
             is EditorIntent.DuplicateLayer -> duplicateLayer(intent.layerId)
             is EditorIntent.RenameLayer -> updateLayer(intent.layerId) { copyWith(name = intent.name) }
@@ -163,6 +178,133 @@ class EditorViewModel(
                 _state.update { it.copy(playheadMs = if (next > it.durationMs) 0L else next) }
             }
         }
+    }
+
+    /**
+     * Copies a picked image / video into app storage, registers the asset and
+     * turns it into a layer scaled to fit the composition.
+     */
+    private fun importMedia(uri: Uri) {
+        val projectId = _state.value.projectId
+        if (projectId.isBlank()) return
+        _state.update { it.copy(importing = true) }
+        viewModelScope.launch {
+            val result = runCatching { importManager.import(uri) }.getOrNull()
+            when (result) {
+                is ImportResult.Media -> when (result.mimeSubtype) {
+                    MediaSubtype.Image -> importImage(projectId, uri, result)
+                    MediaSubtype.Video -> importVideo(projectId, uri, result)
+                    MediaSubtype.Audio -> _state.update {
+                        it.copy(message = "Audio layers are not supported yet")
+                    }
+                }
+                is ImportResult.Failure -> _state.update { it.copy(message = result.message) }
+                is ImportResult.Subtitle -> _state.update {
+                    it.copy(message = "Use the subtitle editor to import .srt/.vtt/.ass files")
+                }
+                null -> _state.update { it.copy(message = "Could not read the picked file") }
+            }
+            _state.update { it.copy(importing = false) }
+        }
+    }
+
+    private suspend fun importImage(projectId: String, uri: Uri, result: ImportResult.Media) {
+        val composition = _state.value.composition ?: return
+        val entity = runCatching {
+            assetManager.import(projectId, uri, result.fileName, result.mimeType, result.sizeBytes)
+        }.getOrElse {
+            _state.update { state -> state.copy(message = "Could not save the image") }
+            return
+        }
+        val bitmap = imageDecoder.decode(entity.uriOrPath)
+        val layer = ImageLayer(
+            name = entity.fileName.substringBeforeLast('.'),
+            startTimeMs = alignedStart(),
+            durationMs = defaultLayerDuration(composition),
+            transform = fittedTransform(composition, bitmap?.width ?: 0, bitmap?.height ?: 0),
+            assetId = entity.id,
+            sourceWidth = bitmap?.width ?: 0,
+            sourceHeight = bitmap?.height ?: 0,
+        )
+        commitImported(layer, entity.id, entity.uriOrPath, "Image added")
+    }
+
+    private suspend fun importVideo(projectId: String, uri: Uri, result: ImportResult.Media) {
+        val composition = _state.value.composition ?: return
+        val entity = runCatching {
+            assetManager.import(projectId, uri, result.fileName, result.mimeType, result.sizeBytes)
+        }.getOrElse {
+            _state.update { state -> state.copy(message = "Could not save the video") }
+            return
+        }
+        val info = probeVideo(entity.uriOrPath)
+        val start = alignedStart()
+        val duration = if (info.durationMs > 0L) {
+            (info.durationMs - (start - _state.value.playheadMs)).coerceIn(500L, composition.durationMs - start)
+        } else {
+            defaultLayerDuration(composition)
+        }
+        val layer = VideoLayer(
+            name = entity.fileName.substringBeforeLast('.'),
+            startTimeMs = start,
+            durationMs = duration,
+            transform = fittedTransform(composition, info.width, info.height),
+            assetId = entity.id,
+            sourceWidth = info.width,
+            sourceHeight = info.height,
+            fps = info.fps,
+            loop = false,
+        )
+        commitImported(layer, entity.id, entity.uriOrPath, "Video added (${duration / 1000}s)")
+    }
+
+    private fun commitImported(layer: Layer, assetId: String, path: String, message: String) {
+        mutateLayers { it + layer }
+        _state.update {
+            it.copy(
+                selectedLayerId = layer.id,
+                panel = EditorPanel.Properties,
+                mediaPaths = it.mediaPaths + (assetId to path),
+                message = message,
+            )
+        }
+    }
+
+    private fun alignedStart(): Long = (_state.value.playheadMs / 100L) * 100L
+
+    private fun defaultLayerDuration(composition: Composition): Long =
+        (composition.durationMs - alignedStart()).coerceIn(1_000L, 10_000L)
+
+    private fun fittedTransform(composition: Composition, sourceWidth: Int, sourceHeight: Int): Transform {
+        val scale = if (sourceWidth > 0 && sourceHeight > 0) {
+            minOf(
+                composition.width.toFloat() / sourceWidth,
+                composition.height.toFloat() / sourceHeight,
+            ).coerceAtMost(1f)
+        } else {
+            1f
+        }
+        return Transform(
+            positionX = Property(composition.width / 2f),
+            positionY = Property(composition.height / 2f),
+            scaleX = Property(scale),
+            scaleY = Property(scale),
+        )
+    }
+
+    private data class VideoInfo(val width: Int, val height: Int, val durationMs: Long, val fps: Float)
+
+    private fun probeVideo(path: String): VideoInfo {
+        val retriever = MediaMetadataRetriever()
+        return runCatching {
+            retriever.setDataSource(path)
+            VideoInfo(
+                width = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0,
+                height = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0,
+                durationMs = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L,
+                fps = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_CAPTURE_FRAMERATE)?.toFloatOrNull() ?: 30f,
+            )
+        }.getOrElse { VideoInfo(0, 0, 0L, 30f) }.also { retriever.release() }
     }
 
     private fun addLayer(type: LayerType) {

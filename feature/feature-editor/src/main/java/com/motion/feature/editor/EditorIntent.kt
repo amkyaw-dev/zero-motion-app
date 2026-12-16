@@ -1,5 +1,6 @@
 package com.motion.feature.editor
 
+import android.net.Uri
 import com.motion.core.model.BlendMode
 import com.motion.core.model.Easing
 import com.motion.core.model.EffectType
@@ -29,6 +30,9 @@ sealed interface EditorIntent {
     data object ToggleGpuPreview : EditorIntent
 
     data class AddLayer(val type: LayerType) : EditorIntent
+
+    /** Picked image / video from the SAF picker; the mime type decides the layer. */
+    data class ImportMedia(val uri: Uri) : EditorIntent
 
     data class DeleteLayer(val layerId: String) : EditorIntent
 

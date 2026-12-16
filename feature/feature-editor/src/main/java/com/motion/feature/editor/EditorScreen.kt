@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material.icons.rounded.Subtitles
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,6 +37,7 @@ import com.motion.feature.editor.components.PreviewCanvas
 import com.motion.feature.editor.components.PropertiesPanel
 import com.motion.feature.editor.components.TimelinePanel
 import com.motion.feature.editor.components.Toolbar
+import com.motion.core.imports.picker.rememberFilePickerLauncher
 import com.motion.ui.components.MotionButton
 import com.motion.ui.components.MotionIcon
 import com.motion.ui.components.Variant
@@ -61,6 +63,12 @@ fun EditorScreen(
     onOpenExport: () -> Unit,
 ) {
     val composition = state.composition
+    val imagePicker = rememberFilePickerLauncher(onPicked = { uri ->
+        uri?.let { onIntent(EditorIntent.ImportMedia(it)) }
+    })
+    val videoPicker = rememberFilePickerLauncher(onPicked = { uri ->
+        uri?.let { onIntent(EditorIntent.ImportMedia(it)) }
+    })
 
     Column(
         Modifier
@@ -82,11 +90,22 @@ fun EditorScreen(
             onBack = onBack,
             onTogglePlayback = { onIntent(EditorIntent.TogglePlayback) },
             onAddLayer = { onIntent(EditorIntent.AddLayer(it)) },
+            onImportImage = { imagePicker.launch(arrayOf("image/*")) },
+            onImportVideo = { videoPicker.launch(arrayOf("video/*")) },
             onToggleSafeFrame = { onIntent(EditorIntent.ToggleSafeFrame) },
             onToggleGpuPreview = { onIntent(EditorIntent.ToggleGpuPreview) },
             onSubtitles = onOpenSubtitles,
             onExport = onOpenExport,
         )
+
+        if (state.importing) {
+            LinearProgressIndicator(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                color = Cyan400,
+            )
+        }
 
         state.message?.let { message ->
             Row(

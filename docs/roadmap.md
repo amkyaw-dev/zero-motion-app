@@ -22,15 +22,29 @@
 - Structure aligned 1:1 with the requested tree (model split into per-class
   files, subtitle sheets renamed, `UploadProgressState` extracted).
 
+### v0.3.0 — media upload
+- Toolbar → **Import image… / Import video…** opens the SAF picker
+  (`rememberFilePickerLauncher`).
+- `ImportManager` classifies the file, `AssetManager` copies it into app storage
+  and indexes it in Room, then the editor creates a layer:
+  - image → `ImageLayer` with decoded `sourceWidth/Height`
+  - video → `VideoLayer` with `sourceWidth/Height`, fps and the real duration
+    probed through `MediaMetadataRetriever`
+- Layers are auto-scaled and centred to fit the composition.
+- `EditorState.mediaPaths` maps `assetId → file`, so `PreviewCanvas` decodes real
+  image bitmaps and video frames at the playhead (`VideoDecoder.decodeFrame`,
+  bucketed to 100 ms).
+- Progress bar while importing, plus messages for audio (unsupported) and
+  subtitle files (redirect to the subtitle editor).
+
 ## Next
 
-### v0.3.0 — media
-- Image and video import into layers (`core-import` → `core-media`), real texture
-  binding in `PreviewSurfaceView`.
+### v0.4.0 — export
+- Wire `ExportScreen` to `ExportEngine` with progress, cancel and the share sheet.
 - Timeline: drag layer bars to retime, trim handles, per-layer keyframe lanes.
 - Undo / redo stack over `EditorIntent`.
 
-### v0.4.0 — export polish
+### v0.5.0 — export polish
 - Wire `ExportScreen` to `ExportEngine` with progress and share sheet.
 - Subtitle burn-in preview parity with the editor overlay.
 - Preset library (1080p / 720p / square / vertical).
